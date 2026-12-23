@@ -3,7 +3,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { createLedger } from "../src/index.ts";
 import { shop } from "../src/shop.ts";
 
-const ledger = createLedger({ db: new PGlite(), pack: shop });
+const db = new PGlite();
+const ledger = createLedger({ db, pack: shop });
 await ledger.migrate();
 const book = await ledger.openBook({ id: "shop-1042", name: "Kedai Kopi", currency: "MYR" });
 
@@ -20,3 +21,6 @@ console.log(`Profit: ${pnl.currency} ${pnl.profit}`);
 
 const sheet = await book.balanceSheet({ asOf: "2026-12-31" });
 console.log(`Assets ${sheet.totalAssets} = liabilities ${sheet.totalLiabilities} + equity ${sheet.totalEquity}`);
+
+// An open database keeps Node running for a few seconds more.
+await db.close();
