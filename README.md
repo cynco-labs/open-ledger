@@ -29,11 +29,11 @@ This installs what is missing and writes one file, `ledger.ts`, with your accoun
 **Not on npm yet.** Until it is, build it once from source, then add it to your app:
 
 ```bash
-git clone https://github.com/cynco-labs/cynco-open-ledger.git
-cd cynco-open-ledger && npm install && npm pack
+git clone https://github.com/cynco-labs/open-ledger.git
+cd open-ledger && npm install && npm pack
 
 cd /path/to/your-app
-npm install /path/to/cynco-open-ledger/cynco-ledger-0.1.0.tgz
+npm install /path/to/open-ledger/cynco-ledger-0.1.0.tgz
 npx cynco-ledger init
 ```
 

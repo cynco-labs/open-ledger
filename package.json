@@ -14,9 +14,9 @@
   "author": "Cynco Sdn. Bhd.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cynco-labs/cynco-open-ledger.git"
+    "url": "git+https://github.com/cynco-labs/open-ledger.git"
   },
-  "bugs": "https://github.com/cynco-labs/cynco-open-ledger/issues",
+  "bugs": "https://github.com/cynco-labs/open-ledger/issues",
   "type": "module",
   "sideEffects": false,
   "engines": {
