@@ -48,13 +48,18 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
     "example": "node examples/shop.ts",
+    "demo": "node src/cli.ts demo",
     "prepare": "npm run build"
   },
   "peerDependencies": {
+    "@electric-sql/pglite": ">=0.6",
     "drizzle-orm": ">=0.36",
     "pg": ">=8"
   },
   "peerDependenciesMeta": {
+    "@electric-sql/pglite": {
+      "optional": true
+    },
     "drizzle-orm": {
       "optional": true
     },

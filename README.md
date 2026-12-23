@@ -18,6 +18,15 @@ Your app gets no extra runtime dependencies. Tested on Node 26 and Postgres 14, 
 
 > **Status: 0.1.** New code, not yet proven in production. Have an accountant check your first reports.
 
+## Try it first
+
+```bash
+git clone https://github.com/cynco-labs/open-ledger.git
+cd open-ledger && npm install && npm run demo
+```
+
+Open the address it prints to see a coffee shop's December: its reports, its journal and who owes what. It runs on a Postgres that lives in memory, so there is nothing to set up and nothing is saved.
+
 ## 1. Add it to your app
 
 ```bash

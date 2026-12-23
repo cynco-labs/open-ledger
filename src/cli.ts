@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { existsSync } from "node:fs";
+import type { Server } from "node:http";
 import { parseArgs } from "node:util";
 import { sqlState, type Db } from "./db.ts";
+import { openDemo } from "./demo.ts";
 import { init } from "./init.ts";
 import { migrationSql } from "./schema.ts";
 import { startStudio } from "./studio/server.ts";
@@ -9,6 +11,7 @@ import { verify } from "./verify.ts";
 
 const USAGE = `Usage: cynco-ledger <command>
 
+  demo      Open sample books in the browser, with no database to set up
   init      Add the ledger to the app in this folder
   migrate   Create or update the ledger's tables
   studio    Open your books in the browser, read-only (--port 4680)
@@ -80,10 +83,26 @@ async function runStudio(port: number): Promise<void> {
   });
   const { url, server } = await startStudio((work) => snapshot(pool, work), port);
   say(`Your books are at ${url}\nRead-only, and only on this computer. Press Ctrl+C to stop.`);
+  stopOnSignal(server, () => pool.end());
+}
+
+async function runDemo(port: number): Promise<void> {
+  const { PGlite } = await import("@electric-sql/pglite").catch(() => {
+    throw new Error("The demo runs on PGlite, a Postgres that lives in memory. Install it first: npm install --save-dev @electric-sql/pglite");
+  });
+  const db = new PGlite();
+  await openDemo(db);
+  // Nothing writes to the demo, so every page already reads one moment.
+  const { url, server } = await startStudio((work) => work(db), port);
+  say(`A coffee shop's December is at ${url}\nIn memory, so nothing is saved. Press Ctrl+C to stop.`);
+  stopOnSignal(server, () => db.close());
+}
+
+function stopOnSignal(server: Server, release: () => Promise<unknown>): void {
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
       server.closeAllConnections();
-      server.close(() => void pool.end());
+      server.close(() => void release());
     });
   }
 }
@@ -119,6 +138,8 @@ async function main(): Promise<void> {
       return runVerify();
     case "studio":
       return runStudio(port);
+    case "demo":
+      return runDemo(port);
     default:
       throw new Error(`There is no command "${command}".\n\n${USAGE}`);
   }
