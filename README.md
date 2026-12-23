@@ -14,7 +14,7 @@ await book.profitAndLoss({ from: "2026-12-01", to: "2026-12-31" });
 - **Errors you can act on.** Every problem comes back at once, naming the field and the likely fix.
 - **Hard to break.** Postgres itself refuses entries that do not balance, edits to history and writes into closed periods.
 
-Your app gets no extra runtime dependencies. Tested on Node 26 and Postgres 14, 17 and 19.
+Your app gets no extra runtime dependencies. Every change is tested on Node 22 with Postgres 14, and on Node 24 with Postgres 17.
 
 > **Status: 0.1.** New code, not yet proven in production. Have an accountant check your first reports.
 
@@ -88,6 +88,62 @@ npx cynco-ledger verify
 ```
 
 Re-adds every entry and checks that the database's protections are on. It exits with an error if anything is wrong, so you can run it every night or after restoring a backup.
+
+## Books from a folder of documents
+
+For an accounting firm, or anyone whose books start from a bank statement and a pile of bills. Point Claude Code, Codex or a person at the folder. They say what happened, in one JSON file; the ledger checks it against the documents.
+
+```bash
+npm install github:cynco-labs/open-ledger @electric-sql/pglite
+
+npx cynco-ledger apply books.json    # writes what is right, says what is not
+npx cynco-ledger check               # what disagrees, and what needs a person
+npx cynco-ledger report 2026-11      # profit and loss, and balance sheet
+npx cynco-ledger studio              # every figure, down to the line it came from
+```
+
+There is no database to set up: the books live in a folder called `books`. Set `DATABASE_URL` to keep them in Postgres instead. [`skills/bookkeeping`](skills/bookkeeping/SKILL.md) teaches an agent the file and the rules, and [`skills/review`](skills/review/SKILL.md) teaches one to review the result. Copy them into `.claude/skills`.
+
+It holds to one law: **every amount seen is explained once, and every amount booked points to something seen.**
+
+| | What happens |
+| --- | --- |
+| Refused | Moving a bank account by anything but the statement lines cited. Booking a line or a document twice, or a forwarded copy of it. A statement whose lines do not reach its closing balance, or typed lines that differ from what it prints. |
+| Reported by `check`, and holds up the close | A statement line or a document not in the books. A month with no statement. A gap between two. Opening balances that do not cancel out. |
+| Left for a person | The first time a supplier, a payment, a transfer or a kind of line is booked a certain way. A cost or a sale with no document. A bill that does not add up, may be a copy, or is in another currency or month. A name, a date or an amount that is not in the file it came from. A payment whose line names someone else, or nobody. Anything a person approved and then took back. |
+
+**A person sees each way of booking something once.** Every question shows the debits and credits, not just what the entry calls itself. Approving a supplier's bill teaches the ledger that supplier; `--remember "CARD SETTLEMENT"` teaches it a kind of line. It then stays quiet until something changes: another account, tax claimed where it was not, an amount ten times larger. So the first month asks the most, and `forget` makes it ask again.
+
+**Statements read themselves.** Give the ledger a PDF statement and it finds the lines without knowing the bank: it keeps a row only when the balances printed around it prove its amount and its direction. If any row does not fit, it says so and takes nothing. PDFs need `pdftotext` ([Poppler](https://poppler.freedesktop.org)); a CSV needs only the names of its columns.
+
+The same works from code, beside your own events:
+
+```ts
+import { business } from "@cynco/ledger/business"; // a chart of accounts for any small business
+
+const book = await ledger.openBook({ id: "acme", name: "Acme Sdn Bhd", currency: "MYR", evidence: "required" });
+await book.evidence.addStatement({ id: "bank-2026-11", account: "bank", file: "nov.pdf", from: "2026-11-01", to: "2026-11-30" });
+await book.evidence.addDocument({ id: "T-88", kind: "receipt", file: "taxi.pdf", date: "2026-11-03", total: "40.00" });
+await book.post({
+  key: "taxi",
+  date: "2026-11-03",
+  description: "Taxi to client",
+  lines: [{ account: "travel", debit: "40.00" }, { account: "bank", credit: "40.00" }],
+  evidence: ["bank-2026-11#4", "T-88"],
+});
+
+const { ready, problems, attention } = await book.check({ through: "2026-11-30" });
+```
+
+**Who may approve is up to you.** The ledger writes down the name it is given; it does not know who is typing. Keep `cynco-ledger approve`, `forget` and `close` out of what your agent may run. In Claude Code, that is one line in `.claude/settings.json`:
+
+```json
+{ "permissions": { "deny": ["Bash(npx cynco-ledger approve:*)", "Bash(npx cynco-ledger forget:*)", "Bash(npx cynco-ledger close:*)"] } }
+```
+
+An agent that can write to the `books` folder itself could still get around that. Where it matters, keep the books in Postgres, under a role with no `insert` or `update` on `cynco_ledger.approvals`.
+
+Everything that writes takes `evidence`. Without `evidence: "required"`, your app's own events need no document, and only statements are checked: `book.cite(entryId, ["bank-2026-11#7"])` matches an entry you recorded before the statement came.
 
 ## What the shop pack records
 
@@ -272,10 +328,12 @@ Refusals are a `LedgerError` with a `code` (`invalid`, `conflict`, `period_close
 - It does not fetch exchange rates. Reports are in the book's currency only.
 - An invoice has one rate, for its tax as well as its amount.
 - Orders, expenses and your own recipes are in the book's currency. Use an invoice, a bill or `post` for others.
-- No tax returns, tax rates, invoice PDFs, e-invoicing, stock counts, bank feeds or payroll.
+- No tax returns, tax rates, invoice PDFs, e-invoicing, stock counts, bank feeds or working out of wages.
 - A payment settles one invoice or bill. If one transfer covers several, record a part against each with its own id.
 - An overpayment or a deposit is not kept as credit for a customer.
 - It is for a business's accounts, not for customer wallets or points.
+- It reads text, not pictures. A scan or a photo is added all the same, and a person confirms its amounts.
+- It proves that the books match what was seen. It cannot know what was never put in the folder, or whether a cost was given the right account.
 - It does not know who your users are. Check that someone may use a book before you call `ledger.book(id)`.
 - Someone with full rights to your database can still switch off its protections.
 
