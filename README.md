@@ -61,6 +61,8 @@ const report = await book.profitAndLoss({ from: "2026-12-01", to: "2026-12-31" }
 console.log(report.profit);
 ```
 
+`ledger.ts` reads `DATABASE_URL` from your app's environment. Frameworks load `.env` for you; with plain Node, run `node --env-file=.env`.
+
 Two mistakes it saves you from:
 
 - **Wrong amounts.** Amounts are strings such as `"120.00"`, never numbers. If you store cents, `fromMinorUnits(12000, "MYR")` converts them, and knows that yen have no cents.
