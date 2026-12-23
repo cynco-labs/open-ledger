@@ -72,6 +72,18 @@ test("dollars show as dollars, beside what the books carry them at", async () =>
   }
 });
 
+test("every link on the evidence page leads somewhere", async () => {
+  const { db, book } = await openShop();
+  await book.evidence.addStatement({ id: "dec", account: "bank", source: "typed.txt", text: "1 to 31 December 2026, closing 7.00", from: "2026-12-01", to: "2026-12-31", opening: "0.00", closing: "5.00", lines: [{ date: "2026-12-03", description: "X", in: "5.00" }] });
+  await book.evidence.addDocument({ id: "R-1", kind: "receipt", source: "r.txt", text: "5.00", date: "2026-12-03", total: "5.00" });
+  const at = (path: string) => respond(db, new URL(path, "http://localhost"));
+  const page = await at(`/${encodeURIComponent(book.id)}/evidence?period=2026-12`);
+  assert.ok(page.status === 200);
+  const { body } = page;
+  assert.match(body, />Statement<\/a>/);
+  for (const [, path = ""] of body.matchAll(/href="(\/[^"]*)"/g)) assert.equal((await at(path.replaceAll("&amp;", "&"))).status, 200, path);
+});
+
 test("names and searches cannot inject markup", async () => {
   const { db, ledger } = await openShop();
   const evil = `<script>alert("1")</script>`;
