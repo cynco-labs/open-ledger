@@ -2,6 +2,7 @@
 import { isDate } from "./dates.ts";
 import { closest, type Problem } from "./errors.ts";
 import { decimalsOf, formatMoney, MAX_AMOUNT, parseMoney } from "./money.ts";
+import type { Cite } from "./evidence.ts";
 import type { Account, EventRecipe, Line } from "./recipe.ts";
 import { KEPT } from "./trade.ts";
 
@@ -16,6 +17,8 @@ export interface EntryInput {
    * in another currency, `foreign` is the same amount in that currency.
    */
   lines: readonly (({ account: string; debit: string } | { account: string; credit: string }) & { foreign?: string })[];
+  /** The statement lines and documents it rests on. */
+  evidence?: readonly Cite[];
 }
 
 export interface Draft {
@@ -26,7 +29,8 @@ export interface Draft {
   eventId: string | null;
   lines: Line[];
   /** How it changes its invoice or bill, in that document's own currency. */
-  owed?: { amount: bigint; tax: bigint };
+  owed?: { amount: bigint; tax: bigint; currency: string };
+  evidence?: readonly Cite[] | undefined;
 }
 
 export type Drafted = { ok: true; draft: Draft } | { ok: false; problems: Problem[] };
@@ -129,8 +133,8 @@ export function draftEntry(input: EntryInput, chart: Chart): Drafted {
   // Amounts that could not be read would only repeat themselves as line faults.
   if (problems.length === 0) problems.push(...lineProblems(lines, chart), ...keptProblems(lines));
   if (problems.length > 0) return { ok: false, problems };
-  const { key, date, description } = input;
-  return { ok: true, draft: { key: `entry:${key}`, date, description, event: null, eventId: null, lines } };
+  const { key, date, description, evidence } = input;
+  return { ok: true, draft: { key: `entry:${key}`, date, description, event: null, eventId: null, lines, evidence } };
 }
 
 export function draftEvent(name: string, recipe: EventRecipe, input: object, chart: Chart): Drafted {
@@ -164,7 +168,7 @@ export function draftEvent(name: string, recipe: EventRecipe, input: object, cha
       }
     }
   }
-  const known = ["id", "date", ...Object.keys(recipe.fields)];
+  const known = ["id", "date", "evidence", ...Object.keys(recipe.fields)];
   for (const field of sent.keys()) {
     if (!known.includes(field)) {
       problems.push(problem(field, "unknown_field", `"${name}" does not take \`${field}\`.`, closest(field, known)));
@@ -182,19 +186,22 @@ export function draftEvent(name: string, recipe: EventRecipe, input: object, cha
   if (faults.length > 0) return { ok: false, problems: faults };
   return {
     ok: true,
-    draft: { key: `event:${name}:${id}`, date, description: entry.description, event: name, eventId: id, lines },
+    draft: { key: `event:${name}:${id}`, date, description: entry.description, event: name, eventId: id, lines, evidence: evidenceOf(sent.get("evidence")) },
   };
 }
+
+/** What an event cites, checked in full when it is written. */
+const evidenceOf = (value: unknown): readonly Cite[] | undefined => (Array.isArray(value) ? value : value === undefined ? undefined : [String(value)]);
 
 /** Lines in a form two entries can be compared by, whatever their order. */
 export const lineSet = (lines: readonly Line[]): string =>
   lines.map((l) => `${l.account} ${l.debit} ${l.credit} ${l.foreign ?? ""}`).sort().join("\n");
 
 /** An entry for something the ledger knows how to record itself. */
-export function draftLines(what: { id: string; date: string; event: string; description: string }, lines: Line[], chart: Chart): Drafted {
-  const { id, date, event, description } = what;
+export function draftLines(what: { id: string; date: string; event: string; description: string; evidence?: readonly Cite[] | undefined }, lines: Line[], chart: Chart): Drafted {
+  const { id, date, event, description, evidence } = what;
   const problems = headerProblems("id", id, date);
   if (problems.length === 0) problems.push(...lineProblems(lines, chart), ...keptProblems(lines));
   if (problems.length > 0) return { ok: false, problems };
-  return { ok: true, draft: { key: `event:${event}:${id}`, date, description, event, eventId: id, lines } };
+  return { ok: true, draft: { key: `event:${event}:${id}`, date, description, event, eventId: id, lines, evidence } };
 }

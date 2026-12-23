@@ -16,7 +16,9 @@ export type LedgerErrorCode =
   /** The date falls in a closed period. */
   | "period_closed"
   /** No such book or entry. */
-  | "not_found";
+  | "not_found"
+  /** The books cannot close yet: `problems` lists what is open, as `check` does. */
+  | "not_ready";
 
 export class LedgerError extends Error {
   readonly code: LedgerErrorCode;
@@ -32,6 +34,10 @@ export class LedgerError extends Error {
 
 export const fail = (code: LedgerErrorCode, path: string, message: string): LedgerError =>
   new LedgerError(code, [{ path, code, message }]);
+
+/** Recorded before and taken back since. "reversed" says it is the very same, so a file applied again can pass over it. */
+export const undone = (what: string, how: string, differs: readonly string[]): LedgerError =>
+  new LedgerError("conflict", [{ path: "id", code: differs.length === 0 ? "reversed" : "conflict", message: `${what} was recorded and later ${how}. Record the correction under a new id.` }]);
 
 /** The number of single-letter edits between two words. */
 function distance(a: string, b: string): number {

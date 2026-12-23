@@ -4,6 +4,7 @@
  * use it.
  */
 
+import type { Cite } from "./evidence.ts";
 import { FILLED } from "./trade.ts";
 
 export const ACCOUNT_TYPES = ["asset", "liability", "equity", "income", "expense"] as const;
@@ -24,6 +25,8 @@ export interface Account {
    * Leave it out for the book's own currency.
    */
   currency?: string;
+  /** Someone outside sends statements of it, such as a bank, so books kept from evidence need them. */
+  statements?: boolean;
 }
 
 /** One side of an entry, in the currency's smallest unit. */
@@ -54,6 +57,8 @@ type Occurrence = {
   id: string;
   /** The day it happened, YYYY-MM-DD. */
   date: string;
+  /** The statement lines and documents it rests on. */
+  evidence?: readonly Cite[];
 };
 
 /** What the caller sends: amounts as decimal strings. */
@@ -62,7 +67,7 @@ export type EventInput<F extends Fields> = Occurrence & {
 } & { [K in OptionalField<F>]?: string | undefined };
 
 /** What a recipe receives: amounts already checked, in smallest units. */
-export type Values<F extends Fields> = Occurrence & { readonly [K in keyof F]: Value<F[K]> };
+export type Values<F extends Fields> = Omit<Occurrence, "evidence"> & { readonly [K in keyof F]: Value<F[K]> };
 
 export interface EventRecipe<F extends Fields = Fields> {
   /** One sentence saying when to record this. */
@@ -114,7 +119,7 @@ export function definePack<const E extends Events>(pack: Pack<E>): Pack<E> {
   for (const [name, event] of Object.entries(pack.events)) {
     if (!/^[a-z0-9_.-]{1,64}$/.test(name)) throw new TypeError(`Event name "${name}" may use a-z, 0-9, dot, dash and underscore.`);
     if (/^(invoice|bill|exchange)\./.test(name)) throw new TypeError(`Event "${name}": names starting with "invoice.", "bill." and "exchange." are the ledger's own.`);
-    for (const reserved of ["id", "date"]) {
+    for (const reserved of ["id", "date", "evidence"]) {
       if (reserved in event.fields) throw new TypeError(`Event "${name}" cannot declare "${reserved}": every event already has it.`);
     }
   }

@@ -38,6 +38,10 @@
       "types": "./dist/shop.d.ts",
       "default": "./dist/shop.js"
     },
+    "./business": {
+      "types": "./dist/business.d.ts",
+      "default": "./dist/business.js"
+    },
     "./drizzle": {
       "types": "./dist/drizzle.d.ts",
       "default": "./dist/drizzle.js"

@@ -1,0 +1,1001 @@
+{
+ "book": {
+  "id": "lumen-kopi",
+  "name": "Lumen Kopi Sdn Bhd",
+  "currency": "MYR"
+ },
+ "statements": [
+  {
+   "id": "bank-2026-11",
+   "account": "bank",
+   "file": "bank/current-account-2026-11.csv",
+   "from": "2026-11-01",
+   "to": "2026-11-30",
+   "opening": "18450.20",
+   "closing": "38416.88",
+   "columns": {
+    "date": "Date",
+    "description": "Description",
+    "out": "Debit",
+    "in": "Credit",
+    "balance": "Balance"
+   }
+  },
+  {
+   "id": "kadpay-2026-11",
+   "account": "card_provider",
+   "file": "sales/kadpay-report-2026-11.csv",
+   "from": "2026-11-01",
+   "to": "2026-11-30",
+   "opening": "1284.60",
+   "closing": "1130.78",
+   "lines": [
+    {
+     "date": "2026-11-01",
+     "description": "KADPAY SALES",
+     "in": "1060.00"
+    },
+    {
+     "date": "2026-11-01",
+     "description": "KADPAY FEES",
+     "out": "15.90"
+    },
+    {
+     "date": "2026-11-02",
+     "description": "KADPAY SETTLEMENT",
+     "out": "1284.60"
+    },
+    {
+     "date": "2026-11-02",
+     "description": "KADPAY SETTLEMENT",
+     "out": "1044.10"
+    },
+    {
+     "date": "2026-11-08",
+     "description": "KADPAY SALES",
+     "in": "7420.00"
+    },
+    {
+     "date": "2026-11-08",
+     "description": "KADPAY FEES",
+     "out": "111.30"
+    },
+    {
+     "date": "2026-11-09",
+     "description": "KADPAY SETTLEMENT",
+     "out": "7308.70"
+    },
+    {
+     "date": "2026-11-15",
+     "description": "KADPAY SALES",
+     "in": "8056.00"
+    },
+    {
+     "date": "2026-11-15",
+     "description": "KADPAY FEES",
+     "out": "120.84"
+    },
+    {
+     "date": "2026-11-16",
+     "description": "KADPAY SETTLEMENT",
+     "out": "7935.16"
+    },
+    {
+     "date": "2026-11-22",
+     "description": "KADPAY SALES",
+     "in": "7844.00"
+    },
+    {
+     "date": "2026-11-22",
+     "description": "KADPAY FEES",
+     "out": "117.66"
+    },
+    {
+     "date": "2026-11-23",
+     "description": "KADPAY SETTLEMENT",
+     "out": "7726.34"
+    },
+    {
+     "date": "2026-11-29",
+     "description": "KADPAY SALES",
+     "in": "9328.00"
+    },
+    {
+     "date": "2026-11-29",
+     "description": "KADPAY FEES",
+     "out": "139.92"
+    },
+    {
+     "date": "2026-11-30",
+     "description": "KADPAY SETTLEMENT",
+     "out": "9188.08"
+    },
+    {
+     "date": "2026-11-30",
+     "description": "KADPAY SALES",
+     "in": "1148.00"
+    },
+    {
+     "date": "2026-11-30",
+     "description": "KADPAY FEES",
+     "out": "17.22"
+    }
+   ]
+  }
+ ],
+ "documents": [
+  {
+   "id": "tb-2026-10",
+   "kind": "other",
+   "file": "opening/trial-balance-2026-10-31.csv",
+   "date": "2026-10-31",
+   "description": "October trial balance"
+  },
+  {
+   "id": "open-items-2026-10",
+   "kind": "other",
+   "file": "opening/open-items-2026-10-31.txt",
+   "date": "2026-10-31",
+   "description": "Open items at 31 October"
+  },
+  {
+   "id": "SD-7781",
+   "kind": "bill",
+   "file": "purchases/segar-SD-7781.txt",
+   "date": "2026-10-28",
+   "number": "SD-7781",
+   "party": "Segar Dairy Supplies",
+   "total": "640.00",
+   "lines": [
+    "640.00"
+   ]
+  },
+  {
+   "id": "R-2611-07",
+   "kind": "bill",
+   "file": "purchases/hartanah-rent-nov-2026.txt",
+   "date": "2026-11-01",
+   "number": "R-2611-07",
+   "party": "Hartanah Seri Bangsar Sdn Bhd",
+   "total": "4500.00",
+   "lines": [
+    "4500.00"
+   ]
+  },
+  {
+   "id": "B-1029",
+   "kind": "bill",
+   "file": "purchases/biji-emas-B-1029.txt",
+   "date": "2026-11-04",
+   "number": "B-1029",
+   "party": "Biji Emas Trading",
+   "total": "1800.00",
+   "lines": [
+    "1800.00"
+   ]
+  },
+  {
+   "id": "FW-B-1029",
+   "kind": "bill",
+   "file": "purchases/FW-invoice-from-biji-emas.txt",
+   "date": "2026-11-04",
+   "number": "B-1029",
+   "party": "BIJI EMAS TRADING",
+   "total": "1800.00",
+   "lines": [
+    "1800.00"
+   ]
+  },
+  {
+   "id": "KIRAPOS-2026-11",
+   "kind": "receipt",
+   "file": "purchases/kirapos-receipt-2026-11.txt",
+   "date": "2026-11-05",
+   "party": "KiraPOS",
+   "total": "159.00"
+  },
+  {
+   "id": "INV-0418",
+   "kind": "invoice",
+   "file": "sales/INV-0418.txt",
+   "date": "2026-11-06",
+   "number": "INV-0418",
+   "party": "Arked Media Sdn Bhd",
+   "total": "3710.00",
+   "lines": [
+    "3500.00",
+    "210.00"
+   ]
+  },
+  {
+   "id": "KUASA-2026-11",
+   "kind": "bill",
+   "file": "purchases/kuasa-utiliti-nov-2026.txt",
+   "date": "2026-11-08",
+   "party": "Kuasa Utiliti Bhd",
+   "total": "486.30",
+   "lines": [
+    "486.30"
+   ]
+  },
+  {
+   "id": "INV-0419",
+   "kind": "invoice",
+   "file": "sales/INV-0419.txt",
+   "date": "2026-11-14",
+   "number": "INV-0419",
+   "party": "Pusat Latihan Cemerlang",
+   "total": "1272.00",
+   "lines": [
+    "1200.00",
+    "72.00"
+   ]
+  },
+  {
+   "id": "SD-7840",
+   "kind": "bill",
+   "file": "purchases/segar-SD-7840.txt",
+   "date": "2026-11-15",
+   "number": "SD-7840",
+   "party": "Segar Dairy Supplies",
+   "total": "720.00",
+   "lines": [
+    "720.00"
+   ]
+  },
+  {
+   "id": "KB-2231",
+   "kind": "bill",
+   "file": "purchases/kilatbersih-KB-2231.txt",
+   "date": "2026-11-20",
+   "number": "KB-2231",
+   "party": "KilatBersih Services",
+   "total": "1360.00",
+   "lines": [
+    "1250.00",
+    "100.00"
+   ]
+  },
+  {
+   "id": "WAGES-2026-11",
+   "kind": "payslip",
+   "file": "payroll/wages-nov-2026.txt",
+   "date": "2026-11-28",
+   "party": "Lumen Kopi Sdn Bhd",
+   "total": "6800.00",
+   "lines": [
+    "3600.00",
+    "3200.00"
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "type": "invoice",
+   "id": "INV-0412",
+   "date": "2026-10-24",
+   "due": "2026-11-23",
+   "customer": {
+    "id": "arked-media",
+    "name": "Arked Media Sdn Bhd"
+   },
+   "taxDue": "on_payment",
+   "lines": [
+    {
+     "net": "2000.00",
+     "tax": "120.00",
+     "account": "opening_balances"
+    }
+   ],
+   "evidence": [
+    "open-items-2026-10"
+   ]
+  },
+  {
+   "type": "bill",
+   "id": "SD-7781",
+   "date": "2026-10-28",
+   "due": "2026-11-12",
+   "supplier": {
+    "id": "segar",
+    "name": "Segar Dairy Supplies"
+   },
+   "lines": [
+    {
+     "net": "640.00",
+     "account": "opening_balances"
+    }
+   ],
+   "evidence": [
+    "SD-7781"
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "opening-2026-10-31",
+   "date": "2026-10-31",
+   "description": "Balances brought forward from the firm's October trial balance",
+   "evidence": [
+    "tb-2026-10"
+   ],
+   "lines": [
+    {
+     "account": "bank",
+     "debit": "18450.20"
+    },
+    {
+     "account": "card_provider",
+     "debit": "1284.60"
+    },
+    {
+     "account": "opening_balances",
+     "debit": "1360.00"
+    },
+    {
+     "account": "sales_tax",
+     "credit": "1020.00"
+    },
+    {
+     "account": "share_capital",
+     "credit": "10000.00"
+    },
+    {
+     "account": "retained_profits",
+     "credit": "10074.80"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-sales-2026-11-01",
+   "date": "2026-11-01",
+   "description": "Card sales 2026-11-01 to 2026-11-01",
+   "evidence": [
+    "kadpay-2026-11#1"
+   ],
+   "lines": [
+    {
+     "account": "card_provider",
+     "debit": "1060.00"
+    },
+    {
+     "account": "sales",
+     "credit": "1000.00"
+    },
+    {
+     "account": "sales_tax",
+     "credit": "60.00"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-fees-2026-11-01",
+   "date": "2026-11-01",
+   "description": "KadPay fees 2026-11-01 to 2026-11-01",
+   "evidence": [
+    "kadpay-2026-11#2"
+   ],
+   "lines": [
+    {
+     "account": "payment_fees",
+     "debit": "15.90"
+    },
+    {
+     "account": "card_provider",
+     "credit": "15.90"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-sales-2026-11-08",
+   "date": "2026-11-08",
+   "description": "Card sales 2026-11-02 to 2026-11-08",
+   "evidence": [
+    "kadpay-2026-11#5"
+   ],
+   "lines": [
+    {
+     "account": "card_provider",
+     "debit": "7420.00"
+    },
+    {
+     "account": "sales",
+     "credit": "7000.00"
+    },
+    {
+     "account": "sales_tax",
+     "credit": "420.00"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-fees-2026-11-08",
+   "date": "2026-11-08",
+   "description": "KadPay fees 2026-11-02 to 2026-11-08",
+   "evidence": [
+    "kadpay-2026-11#6"
+   ],
+   "lines": [
+    {
+     "account": "payment_fees",
+     "debit": "111.30"
+    },
+    {
+     "account": "card_provider",
+     "credit": "111.30"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-sales-2026-11-15",
+   "date": "2026-11-15",
+   "description": "Card sales 2026-11-09 to 2026-11-15",
+   "evidence": [
+    "kadpay-2026-11#8"
+   ],
+   "lines": [
+    {
+     "account": "card_provider",
+     "debit": "8056.00"
+    },
+    {
+     "account": "sales",
+     "credit": "7600.00"
+    },
+    {
+     "account": "sales_tax",
+     "credit": "456.00"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-fees-2026-11-15",
+   "date": "2026-11-15",
+   "description": "KadPay fees 2026-11-09 to 2026-11-15",
+   "evidence": [
+    "kadpay-2026-11#9"
+   ],
+   "lines": [
+    {
+     "account": "payment_fees",
+     "debit": "120.84"
+    },
+    {
+     "account": "card_provider",
+     "credit": "120.84"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-sales-2026-11-22",
+   "date": "2026-11-22",
+   "description": "Card sales 2026-11-16 to 2026-11-22",
+   "evidence": [
+    "kadpay-2026-11#11"
+   ],
+   "lines": [
+    {
+     "account": "card_provider",
+     "debit": "7844.00"
+    },
+    {
+     "account": "sales",
+     "credit": "7400.00"
+    },
+    {
+     "account": "sales_tax",
+     "credit": "444.00"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-fees-2026-11-22",
+   "date": "2026-11-22",
+   "description": "KadPay fees 2026-11-16 to 2026-11-22",
+   "evidence": [
+    "kadpay-2026-11#12"
+   ],
+   "lines": [
+    {
+     "account": "payment_fees",
+     "debit": "117.66"
+    },
+    {
+     "account": "card_provider",
+     "credit": "117.66"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-sales-2026-11-29",
+   "date": "2026-11-29",
+   "description": "Card sales 2026-11-23 to 2026-11-29",
+   "evidence": [
+    "kadpay-2026-11#14"
+   ],
+   "lines": [
+    {
+     "account": "card_provider",
+     "debit": "9328.00"
+    },
+    {
+     "account": "sales",
+     "credit": "8800.00"
+    },
+    {
+     "account": "sales_tax",
+     "credit": "528.00"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-fees-2026-11-29",
+   "date": "2026-11-29",
+   "description": "KadPay fees 2026-11-23 to 2026-11-29",
+   "evidence": [
+    "kadpay-2026-11#15"
+   ],
+   "lines": [
+    {
+     "account": "payment_fees",
+     "debit": "139.92"
+    },
+    {
+     "account": "card_provider",
+     "credit": "139.92"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-sales-2026-11-30",
+   "date": "2026-11-30",
+   "description": "Card sales 2026-11-30 to 2026-11-30",
+   "evidence": [
+    "kadpay-2026-11#17"
+   ],
+   "lines": [
+    {
+     "account": "card_provider",
+     "debit": "1148.00"
+    },
+    {
+     "account": "sales",
+     "credit": "1083.02"
+    },
+    {
+     "account": "sales_tax",
+     "credit": "64.98"
+    }
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kadpay-fees-2026-11-30",
+   "date": "2026-11-30",
+   "description": "KadPay fees 2026-11-30 to 2026-11-30",
+   "evidence": [
+    "kadpay-2026-11#18"
+   ],
+   "lines": [
+    {
+     "account": "payment_fees",
+     "debit": "17.22"
+    },
+    {
+     "account": "card_provider",
+     "credit": "17.22"
+    }
+   ]
+  },
+  {
+   "type": "transfer",
+   "id": "kadpay-settlement-2026-11-02",
+   "date": "2026-11-02",
+   "from": {
+    "account": "card_provider",
+    "amount": "2328.70"
+   },
+   "to": {
+    "account": "bank",
+    "amount": "2328.70"
+   },
+   "evidence": [
+    "bank-2026-11#2",
+    "kadpay-2026-11#4",
+    "kadpay-2026-11#3"
+   ]
+  },
+  {
+   "type": "transfer",
+   "id": "kadpay-settlement-2026-11-09",
+   "date": "2026-11-09",
+   "from": {
+    "account": "card_provider",
+    "amount": "7308.70"
+   },
+   "to": {
+    "account": "bank",
+    "amount": "7308.70"
+   },
+   "evidence": [
+    "bank-2026-11#4",
+    "kadpay-2026-11#7"
+   ]
+  },
+  {
+   "type": "transfer",
+   "id": "kadpay-settlement-2026-11-16",
+   "date": "2026-11-16",
+   "from": {
+    "account": "card_provider",
+    "amount": "7935.16"
+   },
+   "to": {
+    "account": "bank",
+    "amount": "7935.16"
+   },
+   "evidence": [
+    "bank-2026-11#7",
+    "kadpay-2026-11#10"
+   ]
+  },
+  {
+   "type": "transfer",
+   "id": "kadpay-settlement-2026-11-23",
+   "date": "2026-11-23",
+   "from": {
+    "account": "card_provider",
+    "amount": "7726.34"
+   },
+   "to": {
+    "account": "bank",
+    "amount": "7726.34"
+   },
+   "evidence": [
+    "bank-2026-11#11",
+    "kadpay-2026-11#13"
+   ]
+  },
+  {
+   "type": "transfer",
+   "id": "kadpay-settlement-2026-11-30",
+   "date": "2026-11-30",
+   "from": {
+    "account": "card_provider",
+    "amount": "9188.08"
+   },
+   "to": {
+    "account": "bank",
+    "amount": "9188.08"
+   },
+   "evidence": [
+    "bank-2026-11#17",
+    "kadpay-2026-11#16"
+   ]
+  },
+  {
+   "type": "invoice",
+   "id": "INV-0418",
+   "date": "2026-11-06",
+   "due": "2026-12-06",
+   "customer": {
+    "id": "arked-media",
+    "name": "Arked Media Sdn Bhd"
+   },
+   "taxDue": "on_payment",
+   "lines": [
+    {
+     "net": "3500.00",
+     "tax": "210.00"
+    }
+   ],
+   "evidence": [
+    "INV-0418"
+   ]
+  },
+  {
+   "type": "invoice",
+   "id": "INV-0419",
+   "date": "2026-11-14",
+   "due": "2026-11-28",
+   "customer": {
+    "id": "pusat-latihan",
+    "name": "Pusat Latihan Cemerlang"
+   },
+   "taxDue": "on_payment",
+   "lines": [
+    {
+     "net": "1200.00",
+     "tax": "72.00"
+    }
+   ],
+   "evidence": [
+    "INV-0419"
+   ]
+  },
+  {
+   "type": "bill",
+   "id": "R-2611-07",
+   "date": "2026-11-01",
+   "due": "2026-11-01",
+   "supplier": {
+    "id": "hartanah",
+    "name": "Hartanah Seri Bangsar Sdn Bhd"
+   },
+   "lines": [
+    {
+     "net": "4500.00",
+     "account": "rent"
+    }
+   ],
+   "evidence": [
+    "R-2611-07"
+   ]
+  },
+  {
+   "type": "bill",
+   "id": "B-1029",
+   "date": "2026-11-04",
+   "due": "2026-11-18",
+   "supplier": {
+    "id": "biji-emas",
+    "name": "Biji Emas Trading"
+   },
+   "lines": [
+    {
+     "net": "1800.00",
+     "account": "cost_of_goods"
+    }
+   ],
+   "evidence": [
+    "B-1029"
+   ]
+  },
+  {
+   "type": "bill",
+   "id": "KUASA-2026-11",
+   "date": "2026-11-08",
+   "due": "2026-11-12",
+   "supplier": {
+    "id": "kuasa",
+    "name": "Kuasa Utiliti Bhd"
+   },
+   "lines": [
+    {
+     "net": "486.30",
+     "account": "utilities"
+    }
+   ],
+   "evidence": [
+    "KUASA-2026-11"
+   ]
+  },
+  {
+   "type": "bill",
+   "id": "SD-7840",
+   "date": "2026-11-15",
+   "due": "2026-11-29",
+   "supplier": {
+    "id": "segar",
+    "name": "Segar Dairy Supplies"
+   },
+   "lines": [
+    {
+     "net": "720.00",
+     "account": "cost_of_goods"
+    }
+   ],
+   "evidence": [
+    "SD-7840"
+   ]
+  },
+  {
+   "type": "bill",
+   "id": "KB-2231",
+   "date": "2026-11-20",
+   "due": "2026-11-30",
+   "supplier": {
+    "id": "kilatbersih",
+    "name": "KilatBersih Services"
+   },
+   "lines": [
+    {
+     "net": "1250.00",
+     "tax": "100.00",
+     "claimTax": false,
+     "account": "cleaning_and_repairs"
+    }
+   ],
+   "evidence": [
+    "KB-2231"
+   ]
+  },
+  {
+   "type": "bill_payment",
+   "bill": "R-2611-07",
+   "id": "bank-2026-11-01-R-2611-07",
+   "date": "2026-11-01",
+   "amount": "4500.00",
+   "evidence": [
+    "bank-2026-11#1"
+   ]
+  },
+  {
+   "type": "bill_payment",
+   "bill": "SD-7781",
+   "id": "bank-2026-11-10-SD-7781",
+   "date": "2026-11-10",
+   "amount": "640.00",
+   "evidence": [
+    "bank-2026-11#5"
+   ]
+  },
+  {
+   "type": "bill_payment",
+   "bill": "KUASA-2026-11",
+   "id": "bank-2026-11-12-KUASA-2026-11",
+   "date": "2026-11-12",
+   "amount": "486.30",
+   "evidence": [
+    "bank-2026-11#6"
+   ]
+  },
+  {
+   "type": "bill_payment",
+   "bill": "B-1029",
+   "id": "bank-2026-11-16-B-1029",
+   "date": "2026-11-16",
+   "amount": "1800.00",
+   "evidence": [
+    "bank-2026-11#8"
+   ]
+  },
+  {
+   "type": "bill_payment",
+   "bill": "KB-2231",
+   "id": "bank-2026-11-25-KB-2231",
+   "date": "2026-11-25",
+   "amount": "1350.00",
+   "evidence": [
+    "bank-2026-11#13"
+   ]
+  },
+  {
+   "type": "invoice_payment",
+   "invoice": "INV-0418",
+   "id": "bank-2026-11-20-INV-0418",
+   "date": "2026-11-20",
+   "amount": "1855.00",
+   "evidence": [
+    "bank-2026-11#10"
+   ]
+  },
+  {
+   "type": "invoice_payment",
+   "invoice": "INV-0412",
+   "id": "bank-2026-11-23-INV-0412",
+   "date": "2026-11-23",
+   "amount": "2120.00",
+   "evidence": [
+    "bank-2026-11#12"
+   ]
+  },
+  {
+   "type": "invoice_payment",
+   "invoice": "INV-0419",
+   "id": "bank-2026-11-27-INV-0419",
+   "date": "2026-11-27",
+   "amount": "1272.00",
+   "evidence": [
+    "bank-2026-11#14"
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "kirapos-2026-11",
+   "date": "2026-11-05",
+   "description": "KiraPOS subscription, November",
+   "lines": [
+    {
+     "account": "software",
+     "debit": "159.00"
+    },
+    {
+     "account": "bank",
+     "credit": "159.00"
+    }
+   ],
+   "evidence": [
+    "bank-2026-11#3",
+    "KIRAPOS-2026-11"
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "transfer-amirul",
+   "date": "2026-11-18",
+   "description": "Transfer to Amirul Hakim, not explained yet",
+   "lines": [
+    {
+     "account": "suspense",
+     "debit": "3000.00"
+    },
+    {
+     "account": "bank",
+     "credit": "3000.00"
+    }
+   ],
+   "evidence": [
+    "bank-2026-11#9"
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "sst-sep-oct",
+   "date": "2026-11-27",
+   "description": "SST paid for September and October",
+   "lines": [
+    {
+     "account": "sales_tax",
+     "debit": "1020.00"
+    },
+    {
+     "account": "bank",
+     "credit": "1020.00"
+    }
+   ],
+   "evidence": [
+    "bank-2026-11#15"
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "wages-2026-11",
+   "date": "2026-11-28",
+   "description": "November wages",
+   "lines": [
+    {
+     "account": "wages",
+     "debit": "6800.00"
+    },
+    {
+     "account": "bank",
+     "credit": "6800.00"
+    }
+   ],
+   "evidence": [
+    "bank-2026-11#16",
+    "WAGES-2026-11"
+   ]
+  },
+  {
+   "type": "entry",
+   "id": "service-charge-2026-11",
+   "date": "2026-11-30",
+   "description": "Bank service charge",
+   "lines": [
+    {
+     "account": "bank_charges",
+     "debit": "12.00"
+    },
+    {
+     "account": "bank",
+     "credit": "12.00"
+    }
+   ],
+   "evidence": [
+    "bank-2026-11#18"
+   ]
+  }
+ ]
+}

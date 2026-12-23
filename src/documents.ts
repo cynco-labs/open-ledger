@@ -2,7 +2,8 @@
 import { isDate } from "./dates.ts";
 import { text, textOrNull, type Db } from "./db.ts";
 import { headerProblems, lineProblems, lineSet, problem, type Chart, type Draft } from "./entry.ts";
-import { closest, fail, LedgerError, type Problem } from "./errors.ts";
+import { closest, fail, LedgerError, undone, type Problem } from "./errors.ts";
+import type { Cite } from "./evidence.ts";
 import type { Books, Entry, Recorded, StoredEntry } from "./ledger.ts";
 import { convert, parseRate, RATE_EXAMPLE, type Rate } from "./exchange.ts";
 import { decimalsOf, formatMoney, parseMoney } from "./money.ts";
@@ -56,6 +57,8 @@ interface NewDocument<L> {
    * such as "4.4512". Required for another currency.
    */
   rate?: string;
+  /** The document itself, as added to `book.evidence`. */
+  evidence?: readonly Cite[];
 }
 
 export type NewInvoice = NewDocument<InvoiceLine> & { customer: Party };
@@ -69,6 +72,14 @@ export interface Payment {
   amount: string;
   /** Where the money moved. Defaults to `bank`. */
   account?: string;
+  /**
+   * What a bank or payment provider kept on the way, in the book's currency.
+   * `amount` is still all that was settled: a customer who owed 1000.00 and
+   * sent it, of which 990.00 arrived, paid 1000.00 with a fee of 10.00.
+   */
+  fee?: string;
+  /** What the fee is a cost of. Defaults to `bank_charges`. */
+  feeAccount?: string;
   /** For another currency: what one unit of it was worth that day. */
   rate?: string;
   /**
@@ -76,12 +87,16 @@ export interface Payment {
    * the ringgit your bank credited for a payment in dollars.
    */
   bookAmount?: string;
+  /** The statement line that shows the money move. */
+  evidence?: readonly Cite[];
 }
 
 export interface CreditNote<L> {
   id: string;
   date: string;
   lines: readonly L[];
+  /** The credit note itself, as added to `book.evidence`. */
+  evidence?: readonly Cite[];
 }
 
 export type DocumentStatus =
@@ -155,6 +170,8 @@ export interface Desk {
   history(document: string): Promise<Entry[]>;
   /** Null when someone else changed the document first. */
   write(draft: Draft, books: Books, document: DocumentWrite): Promise<Recorded | null>;
+  /** Something recorded again, which gains whatever evidence it did not cite yet. */
+  again(recorded: Recorded, evidence: readonly Cite[] | undefined): Promise<Recorded>;
   reverse(entryId: string, options: { reason: string; date?: string }): Promise<Recorded>;
 }
 
@@ -346,7 +363,7 @@ abstract class Documents<P, L extends InvoiceLine | BillLine> {
    * Makes tax that was waiting for payment due now. Some countries set a
    * limit on the wait, such as twelve months for Malaysian service tax.
    */
-  makeTaxDue(id: string, options: { id: string; date: string }): Promise<Recorded> {
+  makeTaxDue(id: string, options: { id: string; date: string; evidence?: readonly Cite[] }): Promise<Recorded> {
     return this.act("tax_due", id, options, `Tax due on ${this.#kind} ${id}`, ({ document }) => ({
       owed: { amount: 0n, tax: 0n },
       apply: (at, refuse) =>
@@ -470,18 +487,19 @@ abstract class Documents<P, L extends InvoiceLine | BillLine> {
         event: `${kind}.created`,
         eventId: input.id,
         lines: [...movement(kind, NOTHING, after), ...counter],
-        owed: { amount: total, tax },
+        owed: { amount: total, tax, currency },
+        evidence: input.evidence,
       };
       const stored = await this.#desk.stored(draft.key);
       if (stored) {
         const was = await this.#find(input.id);
-        return repeated(stored, `${kind} ${input.id}`, "voided", [
+        return this.#desk.again(repeated(stored, `${kind} ${input.id}`, "voided", [
           ...(stored.date === draft.date ? [] : [`its date was ${stored.date}`]),
           ...(was.due === input.due ? [] : [`it was due ${was.due}`]),
           ...(was.party.id === party.id ? [] : [`it was with "${was.party.id}"`]),
           ...(was.currency === currency && sameRate(was.rate, input.rate) ? [] : ["its currency or rate was different"]),
           ...(lineSet(stored.lines) === lineSet(draft.lines) && was.total === total && was.taxDue === taxDue ? [] : ["its amounts, accounts or tax were different"]),
-        ]);
+        ]), input.evidence);
       }
       refuseFaults(draft, books);
       return this.#desk.write(draft, books, { create: { kind, number: input.id, party, due: input.due, taxDue, currency, rate: rate && input.rate ? input.rate : null } });
@@ -489,7 +507,7 @@ abstract class Documents<P, L extends InvoiceLine | BillLine> {
   }
 
   /** Records something that changes a document already there. */
-  protected act(action: string, number: string, input: { id: string; date: string }, description: string, plan: Plan): Promise<Recorded> {
+  protected act(action: string, number: string, input: { id: string; date: string; evidence?: readonly Cite[] | undefined }, description: string, plan: Plan): Promise<Recorded> {
     const event = `${this.#kind}.${action}`;
     return untilSettled(async () => {
       const books = await this.#ready();
@@ -503,11 +521,11 @@ abstract class Documents<P, L extends InvoiceLine | BillLine> {
       if (stored) {
         // Tax lines follow from what was paid before, so only the caller's own part is compared.
         const theirs = stored.lines.filter((line) => !FILLED.has(line.account));
-        return repeated(stored, `"${event}" ${input.id}`, "reversed", [
+        return this.#desk.again(repeated(stored, `"${event}" ${input.id}`, "reversed", [
           ...(stored.documentId === document.uuid ? [] : [`it was for another ${this.#kind}`]),
           ...(stored.date === input.date ? [] : [`the date was ${stored.date}`]),
           ...((!counter || lineSet(theirs) === lineSet(counter)) && (!owed || stored.owed?.amount === owed.amount) ? [] : ["the amounts or accounts were different"]),
-        ]);
+        ]), input.evidence);
       }
       const refuse: Refuse = (path, code, message) => {
         throw new LedgerError("invalid", [problem(path, code, message)]);
@@ -515,7 +533,9 @@ abstract class Documents<P, L extends InvoiceLine | BillLine> {
       const name = `${this.#kind === "invoice" ? "Invoice" : "Bill"} ${number}`;
       if (document.void) refuse("id", "void", `${name} was voided.`);
       if (document.standing.writtenOff > 0n) refuse("id", "written_off", `${name} was written off. Reverse the write-off first.`);
-      if (input.date < document.date) refuse("date", "too_early", `\`date\` is before the ${this.#kind}'s own, ${document.date}.`);
+      if (input.date < document.date) {
+        refuse("date", "too_early", `\`date\` is before the ${this.#kind}'s own, ${document.date}.${action === "paid" ? ` For money paid ahead, record it to an account such as "${this.#kind === "invoice" ? "customer_deposits" : "deposits_paid"}" on its day, then pay the ${this.#kind} from that account.` : ""}`);
+      }
 
       const before = document.standing;
       const { after, value } = apply(before, refuse);
@@ -531,7 +551,8 @@ abstract class Documents<P, L extends InvoiceLine | BillLine> {
         event,
         eventId: input.id,
         lines,
-        owed: { amount: change, tax: after.billedTax - before.billedTax },
+        owed: { amount: change, tax: after.billedTax - before.billedTax, currency: document.currency },
+        evidence: input.evidence,
       };
       refuseFaults(draft, books);
       return this.#desk.write(draft, books, { id: document.uuid, changes: document.changes });
@@ -553,21 +574,28 @@ abstract class Documents<P, L extends InvoiceLine | BillLine> {
         }
       }
       accountProblem("account", account, ["asset", "liability"], books, problems);
+      const { feeAccount = "bank_charges" } = payment;
+      const fee = payment.fee === undefined ? 0n : readAmount("fee", payment.fee, books.decimals, problems);
+      if (payment.fee !== undefined) accountProblem("feeAccount", feeAccount, ["expense"], books, problems);
       const kept = books.accounts.get(account)?.currency;
       if (kept !== undefined && kept !== currency) {
         problems.push(problem("account", "wrong_currency", `"${account}" is kept in ${kept} and this ${this.#kind} is in ${currency}. Use an account in ${currency} or ${books.currency}, then \`book.transfer\`.`));
       }
       const moneyIn = (this.#kind === "invoice") === (action === "paid");
+      if (fee !== 0n && kept !== undefined) problems.push(problem("fee", "wrong_currency", `"${account}" is kept in ${kept}. Record this fee as its own entry.`));
+      else if (moneyIn && fee >= value && fee !== 0n) problems.push(problem("fee", "too_much", `A fee of ${formatMoney(fee, books.decimals)} leaves nothing of ${formatMoney(value, books.decimals)}.`));
       const foreign = kept === undefined ? undefined : amount;
       const change = action === "paid" ? -1n : 1n;
       return {
-        counter: [moneyIn ? debit(account, value, foreign) : credit(account, value, foreign)],
+        counter: [moneyIn ? debit(account, value - fee, foreign) : credit(account, value + fee, foreign), ...(fee === 0n ? [] : [debit(feeAccount, fee)])],
         owed: { amount: change * amount, tax: 0n },
         apply: (at, refuse) => {
           const left = outstanding(at);
           if (action === "refunded" && amount > at.paid) refuse("amount", "too_much", `Only ${show(at.paid)} was paid, so ${show(amount)} cannot go back.`);
           if (action === "paid" && amount > left) {
-            refuse("amount", "too_much", left > 0n ? `Only ${show(left)} is still owed, so ${show(amount)} is too much.` : "Nothing is owed on it any more.");
+            refuse("amount", "too_much", left > 0n
+              ? `Only ${show(left)} is still owed, so ${show(amount)} is too much. Pay that much of it, and record the rest as its own entry to an account for money paid ahead, such as "${this.#kind === "invoice" ? "customer_deposits" : "deposits_paid"}". Both can cite the same line, each with its \`amount\`.`
+              : "Nothing is owed on it any more.");
           }
           return { after: { ...at, paid: at.paid - change * amount }, value: change * value };
         },
@@ -669,7 +697,7 @@ export class Invoices extends Documents<{ customer: Party }, InvoiceLine> {
    * dropped with it. Tax already due stays due: whether you may take it back
    * depends on your country, so record that with `post` when you do.
    */
-  writeOff(id: string, options: { id: string; date: string; reason: string }): Promise<Recorded> {
+  writeOff(id: string, options: { id: string; date: string; reason: string; evidence?: readonly Cite[] }): Promise<Recorded> {
     return this.act("written_off", id, options, `Invoice ${id} written off: ${options.reason}`, ({ books, problems }) => {
       if (!options.reason?.trim()) problems.push(problem("reason", "required", "`reason` must say why you are giving up on it."));
       accountProblem("account", "bad_debts", ["expense"], books, problems);
@@ -744,8 +772,8 @@ function sameRate(a: string | null, b: string | undefined): boolean {
 const isTaxDue = (value: unknown): value is TaxDue => value === "on_invoice" || value === "on_payment";
 
 /** The answer to a repeated request, or a conflict if it says otherwise. */
-function repeated(stored: StoredEntry, what: string, undone: string, differs: readonly string[]): Recorded {
-  if (stored.reversedBy) throw fail("conflict", "id", `${what} was recorded and later ${undone}. Use a new id.`);
+function repeated(stored: StoredEntry, what: string, how: string, differs: readonly string[]): Recorded {
+  if (stored.reversedBy) throw undone(what, how, differs);
   if (differs.length > 0) throw fail("conflict", "id", `${what} is already recorded, but ${differs.join(" and ")}.`);
   return { entryId: stored.id, created: false };
 }

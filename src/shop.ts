@@ -14,8 +14,8 @@ const taxWithinTotal = ({ total, tax }: { total: bigint; tax: bigint }) =>
 
 export const shop = definePack({
   accounts: [
-    { id: "bank", code: "1000", name: "Bank", type: "asset" },
-    { id: "clearing", code: "1100", name: "Payment provider balance", type: "asset" },
+    { id: "bank", code: "1000", name: "Bank", type: "asset", statements: true },
+    { id: "clearing", code: "1100", name: "Payment provider balance", type: "asset", statements: true },
     { id: "owner_capital", code: "3000", name: "Owner's capital", type: "equity" },
     { id: "sales", code: "4000", name: "Sales", type: "income" },
     { id: "shipping_income", code: "4100", name: "Shipping charged to customers", type: "income" },
