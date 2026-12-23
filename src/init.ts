@@ -68,8 +68,10 @@ export const pack = definePack({
   events: { ...shop.events },
 });
 
-// If your app already has a pg Pool, use that one instead.
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+// If your app already has a pg Pool, use that one instead. Frameworks read
+// DATABASE_URL from .env for you; plain Node does with node --env-file=.env.
+// allowExitOnIdle lets a script end as soon as its work is done.
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, allowExitOnIdle: true });
 
 export const ledger = createLedger({ db: pool, pack });
 
