@@ -1,0 +1,10 @@
+---------- Forwarded message ---------
+From: accounts@biji-emas.example
+Subject: Invoice B-1029
+
+BIJI EMAS TRADING                                    INVOICE
+Invoice: B-1029        Date: 2026-11-04        Due: 2026-11-18
+To: Lumen Kopi Sdn Bhd
+
+  Arabica beans, 60 kg                          1,800.00
+  TOTAL (MYR)                                   1,800.00

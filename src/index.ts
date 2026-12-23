@@ -1,11 +1,17 @@
 export { createLedger, Book, Ledger } from "./ledger.ts";
 export type { AccountHistory, AccountLine, BookSummary, Entry, EntryLine, EntryQuery, InputOf, Preview, Recorded, Revalued, Transfer } from "./ledger.ts";
+export { applyBatch } from "./batch.ts";
+export type { Outcome } from "./batch.ts";
+export type { Columns } from "./csv.ts";
 export { dayIn } from "./dates.ts";
 export type { Db } from "./db.ts";
 export type { Aging, Bill, BillLine, Buckets, CreditNote, DocumentQuery, DocumentStatus, Invoice, InvoiceLine, NewBill, NewInvoice, Party, Payment, TaxDue } from "./documents.ts";
 export { Bills, Invoices } from "./documents.ts";
 export type { EntryInput } from "./entry.ts";
 export { LedgerError } from "./errors.ts";
+export { Evidence } from "./evidence.ts";
+export type { Approval, Check } from "./check.ts";
+export type { Added, Cite, EvidenceItem, EvidenceKind, Finding, NewEvidence, NewStatement, StatementLine, StatementSummary } from "./evidence.ts";
 export type { LedgerErrorCode, Problem } from "./errors.ts";
 export { fromMinorUnits } from "./money.ts";
 export { credit, debit, defineEvent, definePack } from "./recipe.ts";

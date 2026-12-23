@@ -49,6 +49,17 @@ const CHECKS = `
     select 1 from cynco_ledger.lines l where l.entry_id in (r.id, r.reverses)
     group by l.account_id having sum(l.debit) <> sum(l.credit)
   )
+  union all
+  select v.book_id, null, 'What the entries explain of "' || v.key || '" is not what the ledger has counted.'
+  from cynco_ledger.evidence v
+  where v.explained <> (
+    select coalesce(sum(c.amount), 0) from cynco_ledger.citations c join cynco_ledger.entries e on e.id = c.entry_id
+    where c.evidence_id = v.id and not exists (select 1 from cynco_ledger.entries r where r.reverses = e.id)
+  )
+  union all
+  select s.book_id, null, 'The lines of statement "' || s.id || '" do not take its opening balance to its closing one.'
+  from cynco_ledger.statements s
+  where s.closing <> s.opening + coalesce((select sum(v.amount) from cynco_ledger.evidence v where v.book_id = s.book_id and v.statement_id = s.id), 0)
   limit 100`;
 
 export async function verify(db: Db): Promise<Verification> {

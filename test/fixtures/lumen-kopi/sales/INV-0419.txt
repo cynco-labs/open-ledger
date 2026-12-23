@@ -1,0 +1,11 @@
+LUMEN KOPI SDN BHD                                   TAX INVOICE
+SST Reg. No. W10-2410-32000123
+
+Invoice: INV-0419        Date: 2026-11-14        Due: 2026-11-28
+Bill to: Pusat Latihan Cemerlang
+
+  Catering, coffee and pastries                 1,200.00
+  Service tax 6%                                72.00
+  TOTAL (MYR)                                   1,272.00
+
+Terms: Payment within 14 days

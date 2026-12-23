@@ -1,0 +1,8 @@
+Open items at 31 October 2026 (prepared by the firm)
+
+Owed by customers
+  INV-0412  Arked Media Sdn Bhd  issued 2026-10-24  due 2026-11-23  net 2,000.00  SST 120.00  total 2,120.00
+            SST on this invoice is due when it is paid.
+
+Owed to suppliers
+  SD-7781   Segar Dairy Supplies  dated 2026-10-28  due 2026-11-12  640.00 (no SST)
