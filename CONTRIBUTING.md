@@ -10,6 +10,8 @@ npm test
 
 Most tests run on an in-memory Postgres. The concurrency tests need a real one: set `TEST_DATABASE_URL` to an empty, throwaway database.
 
+`npm run first-run` does what someone new would: it opens the demo, then packs the package, adds it to an empty app and follows the README to the studio, timing each step and checking every figure. With `TEST_DATABASE_URL` set it goes the whole way. CI runs it on every change.
+
 ## What we ask of a change
 
 - A bug fix comes with a test that fails without it.
