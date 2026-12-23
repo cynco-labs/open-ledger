@@ -24,16 +24,12 @@ Your app gets no extra runtime dependencies. Tested on Node 26 and Postgres 14, 
 npx @cynco/ledger init
 ```
 
-This installs what is missing and writes one file, `ledger.ts`, with your accounts and events. It never overwrites a file.
+This installs what is missing and writes one file with your accounts and events: `ledger.ts` (`.js` or `.mjs` in a JavaScript app), in `src` if you have one. It never overwrites a file.
 
-**Not on npm yet.** Until it is, build it once from source, then add it to your app:
+**Not on npm yet.** Until it is, install it from GitHub. It builds itself as it installs:
 
 ```bash
-git clone https://github.com/cynco-labs/open-ledger.git
-cd open-ledger && npm install && npm pack
-
-cd /path/to/your-app
-npm install /path/to/open-ledger/cynco-ledger-0.1.0.tgz
+npm install github:cynco-labs/open-ledger
 npx cynco-ledger init
 ```
 
