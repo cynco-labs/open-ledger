@@ -48,7 +48,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
     "example": "node examples/shop.ts",
-    "prepack": "npm run build"
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "drizzle-orm": ">=0.36",
