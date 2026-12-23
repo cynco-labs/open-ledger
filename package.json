@@ -1,0 +1,73 @@
+{
+  "name": "@cynco/ledger",
+  "version": "0.1.0",
+  "description": "Real accounting inside your app. Record what happened; the ledger writes the debits and credits in your own Postgres.",
+  "keywords": [
+    "accounting",
+    "ledger",
+    "double-entry",
+    "bookkeeping",
+    "postgres",
+    "typescript"
+  ],
+  "license": "BUSL-1.1",
+  "author": "Cynco Sdn. Bhd.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cynco-labs/cynco-open-ledger.git"
+  },
+  "bugs": "https://github.com/cynco-labs/cynco-open-ledger/issues",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "bin": {
+    "cynco-ledger": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./shop": {
+      "types": "./dist/shop.d.ts",
+      "default": "./dist/shop.js"
+    },
+    "./drizzle": {
+      "types": "./dist/drizzle.d.ts",
+      "default": "./dist/drizzle.js"
+    }
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "example": "node examples/shop.ts",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "drizzle-orm": ">=0.36",
+    "pg": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "drizzle-orm": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}
