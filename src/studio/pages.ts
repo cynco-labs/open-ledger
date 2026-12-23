@@ -1,6 +1,8 @@
 /** The studio's pages. Each reads through the same public API your app uses. */
 import type { Db } from "../db.ts";
 import { LedgerError } from "../errors.ts";
+import type { Check } from "../check.ts";
+import type { EvidenceItem, Finding, StatementSummary } from "../evidence.ts";
 import type { Buckets, DocumentStatus, Party } from "../documents.ts";
 import { createLedger, type Book, type BookSummary, type Entry, type Ledger } from "../ledger.ts";
 import type { Events } from "../recipe.ts";
@@ -83,6 +85,17 @@ async function bookPage(book: Book<Events>, summary: BookSummary, section: strin
   if (section === "journal" && item === undefined) return show(`Journal, ${period.label}`, await journal(book, summary, period, after));
   if (section === "trial-balance" && item === undefined) return show(`Trial balance at ${period.to}`, await trial(book, summary, period));
   if (section === "owed" && item === undefined) return show(`Who owes what at ${period.to}`, await owedPage(book, summary, period));
+  if (section === "evidence" && item === undefined) return show(`Evidence at ${period.to}`, await evidencePage(book, summary, period));
+  if (section === "statement" && item !== undefined) {
+    const statement = (await book.evidence.statements()).find((s) => s.id === item);
+    if (!statement) return message(404, "Statement not found", "This book has no such statement.");
+    const { items, nextCursor } = await book.evidence.list({ statement: item, limit: 200, ...(after === undefined ? {} : { cursor: after }) });
+    return show(`Statement ${item}`, statementPage(statement, items, nextCursor, summary, period));
+  }
+  if (section === "seen" && item !== undefined) {
+    const found = await book.evidence.get(item);
+    return found ? show(found.number ?? found.id, seenPage(found, summary, period)) : message(404, "Evidence not found", "This book has no such statement line or document.");
+  }
   if ((section === "customer" || section === "supplier") && item !== undefined) {
     const page = await documentsOf(book, section, item, after);
     const name = page.items[0]?.party.name;
@@ -108,12 +121,12 @@ function frame(book: BookSummary, period: Period | null, section: string, title:
   const tab = (name: string, label: string) =>
     period && html`<a href="${link(book.id, ...(name ? [name] : []))}?period=${period.key}"${section === name && html` aria-current="page"`}>${label}</a>`;
   // What is not about a period leads back to the reports.
-  const dated = ["", "journal", "trial-balance", "owed", "account"].includes(section);
+  const dated = ["", "journal", "trial-balance", "owed", "evidence", "account"].includes(section);
   const at = (key: string, label: string) => html`<a href="${dated ? "" : link(book.id)}?period=${key}">${label}</a>`;
   const year = period?.key.slice(0, 4) ?? "";
   const nav =
     period &&
-    html`<nav aria-label="Book"><div>${tab("", "Reports")}${tab("journal", "Journal")}${tab("trial-balance", "Trial balance")}${tab("owed", "Who owes what")}</div>
+    html`<nav aria-label="Book"><div>${tab("", "Reports")}${tab("journal", "Journal")}${tab("trial-balance", "Trial balance")}${tab("owed", "Who owes what")}${tab("evidence", "Evidence")}</div>
       <div class="soft">${at(period.previous, `← ${parsePeriod(period.previous)?.label ?? ""}`)}${
         period.key === year ? at(`${year}-12`, "By month") : at(year, `All of ${year}`)
       }${at(period.next, `${parsePeriod(period.next)?.label ?? ""} →`)}</div></nav>`;
@@ -217,7 +230,77 @@ function entryPage(entry: Entry, book: BookSummary, period: Period): Html {
     ${entry.reversedBy !== null && html`<p>Cancelled by ${entryLink(book, entry.reversedBy, "a later entry", period)}.</p>`}
     <div class="scroll"><table><thead><tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>
     ${entry.lines.map((l) => html`<tr><td>${accountLink(book, l.account, l.name, period)}${l.foreign && html` <span class="soft">${l.foreign.currency} ${figure(l.foreign.amount)}</span>`}</td><td class="n">${figureOrBlank(l.debit)}</td><td class="n">${figureOrBlank(l.credit)}</td></tr>`)}</tbody></table></div>
+    ${entry.evidence.length > 0 && html`<h2>What it rests on</h2><div class="scroll"><table><tbody>${entry.evidence.map((c) => html`<tr><td>${seenLink(book, c.id, c.id, period)}</td><td class="n">${c.currency === book.currency ? "" : `${c.currency} `}${figure(c.amount)}</td></tr>`)}</tbody></table></div>`}
     <p class="soft">Entry ${entry.id}</p>`;
+}
+
+const seenLink = (book: BookSummary, id: string, label: string, period: Period) => html`<a href="${link(book.id, "seen", id)}?period=${period.key}">${label}</a>`;
+
+/** The one page a reviewer needs: what disagrees, what waits for them, and what has been seen. */
+async function evidencePage(book: Book<Events>, summary: BookSummary, period: Period): Promise<Html> {
+  const check = await book.check({ through: period.to });
+  const statements = await book.evidence.statements({ to: period.to });
+  const { counts } = check;
+  if (counts.lines + counts.documents === 0 && check.attention.length === 0) {
+    return html`<p>No statements or documents yet. Add a bank statement and the ledger checks every entry against it:</p>
+      <pre>await book.evidence.addStatement({ id: "bank-${period.to.slice(0, 7)}", account: "bank", file: "statement.pdf", from: "…", to: "…" });</pre>`;
+  }
+  const findings = (title: string, list: readonly Finding[]) =>
+    list.length > 0 &&
+    html`<h2>${title} <span class="soft">${list.length}</span></h2><table><tbody class="lined">${list.map(
+      (f) => html`<tr><td class="d">${f.date ?? ""}</td><td>${f.message}<br><span class="soft">${f.fix}</span></td>
+        <td class="d">${f.entry !== undefined ? entryLink(summary, f.entry, "Entry", period) : f.evidence !== undefined && (statements.some((s) => s.id === f.evidence) ? html`<a href="${link(book.id, "statement", f.evidence)}?period=${period.key}">Statement</a>` : seenLink(summary, f.evidence, "Evidence", period))}</td></tr>`,
+    )}</tbody></table>`;
+  return html`<p>${verdict(check)}</p>
+    <p class="soft">${counts.linesExplained} of ${counts.lines} statement lines and ${counts.documentsExplained} of ${counts.documents} documents are in the books.</p>
+    ${findings("To fix", check.problems)}${findings("For a person to decide", check.attention)}
+    ${statements.length > 0 && html`<h2>Statements</h2><div class="scroll"><table><thead><tr><th>Statement</th><th>Account</th><th>From</th><th>To</th><th class="n">Lines in the books</th><th class="n">Closes at</th></tr></thead><tbody>
+      ${statements.map((s) => html`<tr><td><a href="${link(summary.id, "statement", s.id)}?period=${period.key}">${s.id}</a></td><td>${accountLink(summary, s.account, s.account, period)}</td><td class="d">${s.from}</td><td class="d">${s.to}</td><td class="n">${s.explained} of ${s.lines}</td><td class="n">${figure(s.closing)}</td></tr>`)}</tbody></table></div>`}
+    ${await documentsSeen(book, summary, period)}`;
+}
+
+const verdict = ({ ready, problems, attention }: Check): Html =>
+  ready
+    ? html`<strong>Ready to close.</strong> Every amount seen is in the books, and every amount booked was seen.`
+    : html`<strong class="bad">Not ready to close.</strong> ${problems.length > 0 && `${problems.length} to fix`}${problems.length > 0 && attention.length > 0 && ", "}${attention.length > 0 && `${attention.length} for a person to decide`}.`;
+
+async function documentsSeen(book: Book<Events>, summary: BookSummary, period: Period): Promise<Html | false> {
+  const { items, nextCursor } = await book.evidence.list({ kind: "document", from: period.from, to: period.to, limit: 200 });
+  return (
+    items.length > 0 &&
+    html`<h2>Documents of ${period.label}</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Document</th><th>With</th><th></th><th class="n">Total</th></tr></thead><tbody>
+      ${items.map((d) => html`<tr><td class="d">${d.date}</td><td>${seenLink(summary, d.id, d.number ?? d.id, period)}</td><td>${d.party ?? ""}</td><td class="soft">${standing(d)}</td><td class="n">${seenAmount(d, summary)}</td></tr>`)}
+      </tbody></table></div>${nextCursor !== null && html`<p class="soft">Only the first 200 are shown.</p>`}`
+  );
+}
+
+const seenAmount = (e: EvidenceItem, book: BookSummary) => (e.amount === null ? "—" : `${e.currency === book.currency ? "" : `${e.currency} `}${figure(e.amount)}`);
+
+function standing(e: EvidenceItem): string {
+  if (e.copyOf !== null) return `Copy of ${e.copyOf}`;
+  if (e.left === null || e.amount === null) return "";
+  if (!/[1-9]/.test(e.left)) return "In the books";
+  if (e.approvals.length > 0) return `Accepted by ${e.approvals.at(-1)?.by ?? ""}`;
+  return e.left === e.amount ? "Not in the books" : `${figure(e.left)} not in the books`;
+}
+
+function statementPage(s: StatementSummary, items: readonly EvidenceItem[], cursor: string | null, book: BookSummary, period: Period): Html {
+  return html`<p>${accountLink(book, s.account, s.account, period)} · ${s.from} to ${s.to} · opens at ${figure(s.opening)}, closes at ${figure(s.closing)}</p><p class="soft">From ${s.source}</p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Line</th><th class="n">In</th><th class="n">Out</th><th>In the books as</th></tr></thead><tbody>
+    ${items.map((l) => html`<tr><td class="d">${l.date}</td><td>${seenLink(book, l.id, l.description, period)}</td><td class="n">${l.direction === "in" && figure(l.amount ?? "")}</td><td class="n">${l.direction === "out" && figure(l.amount ?? "")}</td>
+      <td>${l.citedBy.length === 0 ? html`<span class="bad">Nothing yet</span>` : l.citedBy.map((c, i) => html`${i > 0 && ", "}${entryLink(book, c.entryId, c.description, period)}`)}</td></tr>`)}</tbody></table></div>${moreLink(cursor, period)}`;
+}
+
+function seenPage(e: EvidenceItem, book: BookSummary, period: Period): Html {
+  const where = e.statement === null ? html`From ${e.source}` : html`Line of <a href="${link(book.id, "statement", e.statement)}?period=${period.key}">${e.statement}</a>, from ${e.source}`;
+  return html`<p>${e.date} · ${e.kind === "line" ? e.description : [e.kind.replace("_", " "), e.party, e.description].filter(Boolean).join(" · ")}</p><p class="soft">${where} · called <code>${e.id}</code></p>
+    <div class="scroll"><table><tbody>
+    <tr><td>${e.kind === "line" ? (e.direction === "in" ? "Money in" : "Money out") : "Total"}</td><td class="n">${seenAmount(e, book)}</td></tr>
+    ${e.citedBy.map((c) => html`<tr><td>${c.date} ${entryLink(book, c.entryId, c.description, period)}</td><td class="n">${figure(`-${c.amount}`)}</td></tr>`)}
+    ${e.left !== null && html`<tr class="grand"><td>Not in the books</td><td class="n"><span>${figure(e.left)}</span></td></tr>`}</tbody></table></div>
+    ${e.copyOf !== null && html`<p>A copy of ${seenLink(book, e.copyOf, e.copyOf, period)}, so nothing can cite it.</p>`}
+    ${e.findings.length > 0 && html`<h2>What the ledger noticed</h2>${e.findings.map((f) => html`<p>${f.message} <span class="soft">${f.fix}</span></p>`)}`}
+    ${e.approvals.length > 0 && html`<h2>Who has looked at it</h2>${e.approvals.map((a) => html`<p>${a.by}, ${a.at.slice(0, 10)}: ${a.note}</p>`)}`}`;
 }
 
 const documentLink = (book: BookSummary, kind: DocumentKind, id: string, label: string, period: Period) =>
