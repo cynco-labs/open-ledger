@@ -49,6 +49,7 @@
     "test": "node --test \"test/*.test.ts\"",
     "example": "node examples/shop.ts",
     "demo": "node src/cli.ts demo",
+    "first-run": "node scripts/first-run.ts",
     "prepare": "npm run build"
   },
   "peerDependencies": {

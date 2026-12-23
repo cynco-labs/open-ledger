@@ -27,6 +27,4 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run example
-      - run: npm run build
-      - run: node dist/cli.js migrate && node dist/cli.js verify
-        env: { DATABASE_URL: "postgres://postgres:test@localhost:5432/postgres" }
+      - run: npm run first-run
